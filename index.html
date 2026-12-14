@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StackRun · Campus library dispatch</title>
+<link href="style.css" rel="stylesheet"><script src="agent.js" defer></script><script src="view.js" defer></script></head>
+<body><header><div class="wrap"><div class="word"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path fill="#ef6238" d="M1 9 20 1l19 8-19 8z"/><path d="m2 16 18 8 18-8M2 25l18 8 18-8" stroke="#faf5e5" fill="none" stroke-width="5"/></svg> StackRun</div><span class="sub">Campus library dispatch</span>
+<button class="plain" id="explain">How it works</button><a href="walkthrough.mp4">Watch demo ↗</a></div></header>
+<main class="wrap">
+<div class="bar"><div><div class="kicker">SYNTHETIC CAMPUS &nbsp; / &nbsp; <span id="case"></span></div><h1>Five books. One cart.</h1></div>
+<div class="actions"><button id="setup">Edit shift</button><button id="reset" aria-label="Restart shift" title="Restart shift">↺</button><button id="step">Step →</button><button class="primary" id="play">▶ Run agent</button></div>
+</div>
+<section class="grid">
+<div class="map">
+<div id="drawing"></div>
+<div class="key"><span class="planned">Next leg</span><span class="driven">Driven</span><span class="closed">Closed</span><b id="clock"></b></div>
+</div>
+<aside><div class="asideHead"><h2>Book holds</h2><b id="counter">0 / 5</b></div>
+<table><thead><tr><th>BRANCH</th><th>DUE</th><th>HANDOFF</th></tr></thead><tbody id="jobs"></tbody></table>
+<div class="focus"><small id="status">PLAN</small><p id="decision" role="status"></p></div></aside></section>
+<div class="scrub"><button id="back" aria-label="Previous event">←</button><input aria-label="Replay event" type="range" id="time" min="0" value="0"><span id="cursor"></span><button id="end">Finish ⇥</button></div>
+<section class="bottom">
+<div class="log"><div class="asideHead"><h2>Agent trail</h2><button id="download">↓ Trace JSON</button></div>
+<div id="log"></div><details id="event"><summary>Inspect tool input &amp; response</summary><pre id="payload"></pre></details></div>
+<div class="compare"><h2>On-time comparison</h2><p>Same shift, four policies. Final counts after each full simulation.</p><div id="scores"></div>
+<button id="loss">Load a case the agent loses ↗</button>
+</div></section>
+<footer>All campuses and trips are simulated. No real books are moved. <a href="https://github.com/FENGJIA666/stackrun-dispatch">Source &amp; tests ↗</a></footer>
+</main>
+<dialog id="edit"><form id="settings"><h2>Edit the shift</h2><p>Choose a new case to vary the travel model and due times, or set each deadline yourself.</p>
+<label>Case number <input id="seed" type="number" required min="1" max="9999"></label>
+<label>Map <select id="graph"></select></label><label>Incident <select id="mode"></select></label>
+<fieldset><legend>Minutes after 09:00</legend><div id="deadlines"></div></fieldset>
+<p id="warning" role="alert"></p><div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary">Apply shift</button></div></form></dialog>
+<dialog id="guide"><h2>Inside the dispatcher</h2>
+<p>Start at Stacks at 09:00. Each handoff takes one minute. A book counts as on time if the handoff finishes by its deadline.</p>
+<h3>01 &nbsp; Learn the trip times</h3><p>Ridge regression starts with 12 simulated trips. Each leg adds a new observation. At planning time, it estimates travel minutes from segment length, congestion and slope. The trace lists the intercept and three fitted coefficients.</p>
+<h3>02 &nbsp; Pick a route</h3><p>The agent finds shortest paths, tries every order of reachable holds and minimizes missed deadlines, then total minutes late, then finish time. It commits to one stop. Passing through a branch does not hand over its book.</p>
+<h3>03 &nbsp; Act and recover</h3><p>The cart discovers the footbridge closure only when it tries to cross. The failed attempt costs a minute. The agent removes that edge and replans. The one-crossing map can strand books. The outage case stops after three attempts.</p>
+<h3>04 &nbsp; Audit the result</h3><p>Run agent plays a newly computed local simulation. Step or scrub to inspect responses. Trace JSON contains the entire run. All alternatives have the same simulated environment. Nearest uses the learned model but visits the closest stop. Fixed keeps its initial coefficients. Cold starts without history.</p>
+<p>The map is schematic. The five-stop search grows factorially. Cases 62 and 236 illustrate a win and a loss. The linked repository reports 1,024 matched tests.</p>
+<button class="primary" id="dismiss">Back to the map</button></dialog>
+</body></html>
